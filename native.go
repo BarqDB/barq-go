@@ -143,6 +143,17 @@ func openNative(config Config) (*nativeDB, error) {
 	C.barq_config_set_schema_version(nativeConfig, C.uint64_t(config.SchemaVersion))
 	C.barq_config_set_in_memory(nativeConfig, C.bool(config.InMemory))
 
+	// barq-core has no built-in default scheduler on non-Apple/Android
+	// platforms, so barq_open aborts on e.g. Linux unless one is supplied. The
+	// binding runs every native call on one locked OS thread, so a
+	// thread-confined scheduler is the correct model on every platform.
+	scheduler := C.barq_go_make_generic_scheduler()
+	if scheduler == nil {
+		return nil, lastError()
+	}
+	C.barq_config_set_scheduler(nativeConfig, scheduler)
+	C.barq_release(unsafe.Pointer(scheduler))
+
 	ptr := C.barq_open(nativeConfig)
 	if ptr == nil {
 		return nil, lastError()

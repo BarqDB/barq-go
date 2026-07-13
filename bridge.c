@@ -1,5 +1,6 @@
 #include "bridge.h"
 
+#include <pthread.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -157,3 +158,50 @@ size_t barq_go_value_binary_size(barq_value_t value) { return value.binary.size;
 float barq_go_value_float(barq_value_t value) { return value.fnum; }
 double barq_go_value_double(barq_value_t value) { return value.dnum; }
 barq_value_type_e barq_go_value_type(barq_value_t value) { return value.type; }
+
+// A thread-confined scheduler: it belongs to the thread that created it and
+// reports that it cannot deliver notifications, mirroring barq-core's built-in
+// GenericScheduler. That matches the Go binding, which pins all native work to
+// one locked OS thread and only performs synchronous operations.
+typedef struct {
+    pthread_t thread;
+} barq_go_scheduler_state;
+
+static void barq_go_scheduler_free(barq_userdata_t userdata)
+{
+    free(userdata);
+}
+
+static void barq_go_scheduler_notify(barq_userdata_t userdata, barq_work_queue_t* work_queue)
+{
+    (void)userdata;
+    (void)work_queue;
+}
+
+static bool barq_go_scheduler_is_on_thread(barq_userdata_t userdata)
+{
+    barq_go_scheduler_state* state = (barq_go_scheduler_state*)userdata;
+    return pthread_equal(state->thread, pthread_self()) != 0;
+}
+
+static bool barq_go_scheduler_is_same_as(const barq_userdata_t a, const barq_userdata_t b)
+{
+    return a == b;
+}
+
+static bool barq_go_scheduler_can_deliver_notifications(barq_userdata_t userdata)
+{
+    (void)userdata;
+    return false;
+}
+
+barq_scheduler_t* barq_go_make_generic_scheduler(void)
+{
+    barq_go_scheduler_state* state = calloc(1, sizeof(*state));
+    if (!state)
+        return NULL;
+    state->thread = pthread_self();
+    return barq_scheduler_new(state, barq_go_scheduler_free, barq_go_scheduler_notify,
+                              barq_go_scheduler_is_on_thread, barq_go_scheduler_is_same_as,
+                              barq_go_scheduler_can_deliver_notifications);
+}
