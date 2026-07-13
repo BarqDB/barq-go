@@ -1,4 +1,4 @@
 [submodule "external/core"]
 	path = external/core
 	url = https://github.com/BarqDB/barq-core.git
-	branch = feature/vector-search
+	branch = main

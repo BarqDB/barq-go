@@ -18,8 +18,14 @@ release.
 
 The native library is built from the pinned `external/core` submodule.
 
+> **Note:** a plain `go get github.com/BarqDB/barq-go` cannot build this
+> module on its own — Go module archives do not include git submodules, and
+> the cgo link flags point into `external/core/build-go`. Work from a clone
+> (or a `replace` directive pointing at one):
+
 ```sh
-git submodule update --init --recursive
+git clone --recurse-submodules https://github.com/BarqDB/barq-go
+cd barq-go
 make native
 go test ./...
 ```
