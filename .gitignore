@@ -1,0 +1,8 @@
+/external/core/build-go/
+*.barq
+*.barq.lock
+*.barq.note
+*.barq.management/
+*.barq.control/
+/.idea/
+/.vscode/
