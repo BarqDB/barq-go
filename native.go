@@ -3,7 +3,7 @@ package barq
 /*
 #cgo CFLAGS: -I${SRCDIR}/external/core/src
 #cgo darwin LDFLAGS: ${SRCDIR}/external/core/build-go/src/barq/object-store/c_api/libbarq-ffi-static.a ${SRCDIR}/external/core/build-go/src/barq/object-store/libbarq-object-store.a ${SRCDIR}/external/core/build-go/src/barq/parser/libbarq-parser.a ${SRCDIR}/external/core/build-go/src/barq/sync/libbarq-sync.a ${SRCDIR}/external/core/build-go/src/barq/libbarq.a -framework Security -framework Foundation -lz -lcompression -lc++
-#cgo linux LDFLAGS: ${SRCDIR}/external/core/build-go/src/barq/object-store/c_api/libbarq-ffi-static.a ${SRCDIR}/external/core/build-go/src/barq/object-store/libbarq-object-store.a ${SRCDIR}/external/core/build-go/src/barq/parser/libbarq-parser.a ${SRCDIR}/external/core/build-go/src/barq/sync/libbarq-sync.a ${SRCDIR}/external/core/build-go/src/barq/libbarq.a -lz -lssl -lcrypto -ldl -lpthread -lstdc++
+#cgo linux LDFLAGS: ${SRCDIR}/external/core/build-go/src/barq/object-store/c_api/libbarq-ffi-static.a ${SRCDIR}/external/core/build-go/src/barq/object-store/libbarq-object-store.a ${SRCDIR}/external/core/build-go/src/barq/parser/libbarq-parser.a ${SRCDIR}/external/core/build-go/src/barq/sync/libbarq-sync.a ${SRCDIR}/external/core/build-go/src/barq/libbarq.a -lz -lssl -lcrypto -ldl -lpthread -lm -lstdc++
 #include <stdlib.h>
 #include "bridge.h"
 */
