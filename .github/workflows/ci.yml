@@ -4,9 +4,19 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  test:
-    runs-on: macos-15
+  build-and-test:
+    name: Build and test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os:
+          - macos-15
+          - ubuntu-24.04
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -14,5 +24,12 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Build and test
-        run: make test
+          cache: false
+      - name: Build barq-core
+        run: make native
+      - name: Check Go code
+        run: go vet ./...
+      - name: Build and execute tests
+        run: go test -v ./...
+      - name: Execute tests with race detector
+        run: go test -race ./...
